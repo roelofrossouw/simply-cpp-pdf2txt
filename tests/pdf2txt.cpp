@@ -24,11 +24,11 @@ namespace {
 
     // A schedule-like page: a big title, a bold heading, a paragraph and a three-column table.
     void schedule_page(sc::mupdf::writer &pdf) {
-        pdf.draw(sc::text{"Policy Schedule", {72, 80}, {"sans-serif", 24}});
-        pdf.draw(sc::text{"Insured details", {72, 130}, sc::font::bold("sans-serif", 10)});
+        pdf.draw(sc::graphics::text{"Policy Schedule", {72, 80}, {"sans-serif", 24}});
+        pdf.draw(sc::graphics::text{"Insured details", {72, 130}, sc::graphics::font::bold("sans-serif", 10)});
         double y = 160;
         for (const auto &line: paragraph) {
-            pdf.draw(sc::text{line, {72, y}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{line, {72, y}, {"sans-serif", 10}});
             y += 13;
         }
         const std::vector<std::vector<std::string> > rows{{"Section", "Sum insured", "Premium"},
@@ -38,7 +38,7 @@ namespace {
         for (const auto &row: rows) {
             double x = 72;
             for (const auto &cell: row) {
-                pdf.draw(sc::text{cell, {x, y}, {"sans-serif", 10}});
+                pdf.draw(sc::graphics::text{cell, {x, y}, {"sans-serif", 10}});
                 x += 160;
             }
             y += 16;
@@ -59,7 +59,7 @@ int main() {
         schedule_page(pdf);
         pdf.new_page(); // nothing on it
         pdf.new_page();
-        pdf.draw(sc::text{"Page three has a line, too little to go on.", {72, 100}, {"sans-serif", 10}});
+        pdf.draw(sc::graphics::text{"Page three has a line, too little to go on.", {72, 100}, {"sans-serif", 10}});
         pdf.new_page();
         schedule_page(pdf);
         pdf.close();
@@ -136,10 +136,10 @@ int main() {
         sc::mupdf::writer pdf{form};
         for (int n = 1; n <= 4; ++n) {
             if (n > 1) pdf.new_page();
-            pdf.draw(sc::text{"Policy number: P12345", {72, 30}, {"sans-serif", 8}}); // the running header
-            pdf.draw(sc::text{"Page " + std::to_string(n) + " of 4", {480, 30}, {"sans-serif", 8}});
-            pdf.draw(sc::text{"Plan number: 4005417293", {72, 80}, sc::font::bold("sans-serif", 10)});
-            pdf.draw(sc::text{"Total premium ........................ R " + std::to_string(100 * n), {72, 110}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{"Policy number: P12345", {72, 30}, {"sans-serif", 8}}); // the running header
+            pdf.draw(sc::graphics::text{"Page " + std::to_string(n) + " of 4", {480, 30}, {"sans-serif", 8}});
+            pdf.draw(sc::graphics::text{"Plan number: 4005417293", {72, 80}, sc::graphics::font::bold("sans-serif", 10)});
+            pdf.draw(sc::graphics::text{"Total premium ........................ R " + std::to_string(100 * n), {72, 110}, {"sans-serif", 10}});
             // Cover section | Details | Sum insured | Premium, the second row's details over three lines
             const double x[] = {72, 180, 360, 460};
             const std::vector<std::vector<std::string> > rows{{"Cover section", "Details", "Sum insured", "Premium"},
@@ -150,7 +150,7 @@ int main() {
             double y = 150;
             for (const auto &row: rows) {
                 for (size_t c = 0; c < row.size(); ++c)
-                    if (!row[c].empty()) pdf.draw(sc::text{row[c], {x[c], y}, {"sans-serif", 10}});
+                    if (!row[c].empty()) pdf.draw(sc::graphics::text{row[c], {x[c], y}, {"sans-serif", 10}});
                 y += 14;
             }
             // a second table: a header of short words right-aligned over wider amounts, which start
@@ -160,10 +160,10 @@ int main() {
                                                                                 {{72, "Motor vehicles"}, {400, "1,561.21"}, {497, "1,071.00"}}};
             double dy = 240;
             for (const auto &row: dues) {
-                for (const auto &[x, text]: row) pdf.draw(sc::text{text, {x, dy}, {"sans-serif", 10}});
+                for (const auto &[x, text]: row) pdf.draw(sc::graphics::text{text, {x, dy}, {"sans-serif", 10}});
                 dy += 14;
             }
-            pdf.draw(sc::text{"Page " + std::to_string(n) + " text that differs: " + std::string(static_cast<size_t>(n), 'x'), {72, 340}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{"Page " + std::to_string(n) + " text that differs: " + std::string(static_cast<size_t>(n), 'x'), {72, 340}, {"sans-serif", 10}});
         }
         pdf.close();
     }
@@ -192,16 +192,16 @@ int main() {
         for (int n = 1; n <= 4; ++n) {
             if (n > 1) pdf.new_page();
             // a label and its value, a bullet and its item, a number and its heading: each after a gap
-            pdf.draw(sc::text{"DATE:", {72, 200}, {"sans-serif", 10}});
-            pdf.draw(sc::text{"01 March 2012", {200, 200}, {"sans-serif", 10}});
-            pdf.draw(sc::text{"•", {90, 230}, {"sans-serif", 10}});
-            pdf.draw(sc::text{"references to sections are to sections of the Act;", {108, 230}, {"sans-serif", 10}});
-            pdf.draw(sc::text{"1.", {72, 270}, sc::font::bold("sans-serif", 10)});
-            pdf.draw(sc::text{"Purpose", {108, 270}, sc::font::bold("sans-serif", 10)});
-            pdf.draw(sc::text{"A loan granted on page " + std::to_string(n) + " at a low-", {72, 300}, {"sans-serif", 10}});
-            pdf.draw(sc::text{"interest rate is not a bursary, and its non-", {72, 313}, {"sans-serif", 10}});
-            pdf.draw(sc::text{"fulfilment has tax consequences for the student concerned.", {72, 326}, {"sans-serif", 10}});
-            pdf.draw(sc::text{std::to_string(n), {297, 810}, {"sans-serif", 9}}); // the page number alone
+            pdf.draw(sc::graphics::text{"DATE:", {72, 200}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{"01 March 2012", {200, 200}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{"•", {90, 230}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{"references to sections are to sections of the Act;", {108, 230}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{"1.", {72, 270}, sc::graphics::font::bold("sans-serif", 10)});
+            pdf.draw(sc::graphics::text{"Purpose", {108, 270}, sc::graphics::font::bold("sans-serif", 10)});
+            pdf.draw(sc::graphics::text{"A loan granted on page " + std::to_string(n) + " at a low-", {72, 300}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{"interest rate is not a bursary, and its non-", {72, 313}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{"fulfilment has tax consequences for the student concerned.", {72, 326}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{std::to_string(n), {297, 810}, {"sans-serif", 9}}); // the page number alone
         }
         pdf.close();
     }
