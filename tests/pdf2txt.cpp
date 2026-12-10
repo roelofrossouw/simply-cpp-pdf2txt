@@ -185,6 +185,27 @@ int main() {
     CHECK(contains(as_before, "### Plan number: 4005417293"));
     CHECK(contains(as_before, "........................"));
 
+    SECTION("Amounts near the top of each page are kept; a letterless running header is left out only when exactly the same");
+    const auto amounts = directory / "amounts.pdf";
+    {
+        sc::mupdf::writer pdf{amounts};
+        const std::vector<std::string> sums{"26 890,00", "320 000,00", "42 000,00", "7 000,00"};
+        for (int n = 1; n <= 4; ++n) {
+            if (n > 1) pdf.new_page();
+            pdf.draw(sc::graphics::text{"10/12/2026", {480, 20}, {"sans-serif", 8}}); // the same on every page
+            pdf.draw(sc::graphics::text{std::to_string(10 + n) + " CUSTOM BUSINESS DESKTOP", {72, 40}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{"R", {300, 40}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{sums[static_cast<size_t>(n - 1)], {360, 40}, {"sans-serif", 10}});
+            pdf.draw(sc::graphics::text{"Item text on page " + std::to_string(n), {72, 300}, {"sans-serif", 10}});
+        }
+        pdf.close();
+    }
+    const auto with_amounts = document_text(amounts);
+    if (std::getenv("SC_PDF2TXT_SHOW")) std::cout << with_amounts << std::endl;
+    for (const char *sum: {"26 890,00", "320 000,00", "42 000,00", "7 000,00"}) CHECK(contains(with_amounts, sum));
+    CHECK(contains(with_amounts, "10/12/2026")); // the first time
+    CHECK_EQ(with_amounts.find("10/12/2026"), with_amounts.rfind("10/12/2026"));
+
     SECTION("Text after a gap on the same row joined, words broken at a line end, bare page numbers, bullets");
     const auto note = directory / "note.pdf";
     {

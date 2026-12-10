@@ -614,7 +614,8 @@ namespace {
     //
     // What a document prints at the top or bottom of every page (its name, the policy number, "Page 3
     // of 12", the insurer's registration paragraph): a line in the top or bottom tenth of a page, by
-    // its text with the digits taken out, found on 3 pages or more and on 40% of the pages with text.
+    // its text with the digits taken out (a line without letters by its exact text), found on 3 pages
+    // or more and on 40% of the pages with text.
     // It's kept where it's first seen and left out after that.
 
     std::string margin_key(const std::string &text) {
@@ -639,10 +640,19 @@ namespace {
     // block, so a short number in a table or a paragraph near the edge is never taken for one
     bool page_number_key(const std::string &key) { return key == "#" || key == "#/#" || key == "-#-" || key == "page#"; }
 
-    // The key a margin line counts under, or "" when it's too short to count
+    // The key a margin line counts under, or "" when it's too short to count. A line without letters
+    // (an amount, a date) counts only as exactly itself, digits and all: with its digits taken out,
+    // every amount near the top or bottom of a page ("26 890,00", "320 000,00") would be one key and
+    // be left out as a running header after the first (a schedule's items lost their sums insured)
     std::string counted_key(const text_line &line, const text_block &block) {
         auto key = margin_key(line.text);
         if (page_number_key(key)) return block.lines.size() == 1 ? key : std::string{};
+        if (std::ranges::none_of(key, [](const char c) { return std::isalpha(static_cast<unsigned char>(c)) != 0; })) {
+            key = "=";
+            for (const char c: line.text)
+                if (c != ' ') key += c;
+            return key.size() >= 4 ? key : std::string{};
+        }
         return key.size() >= 3 ? key : std::string{};
     }
 
